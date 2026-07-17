@@ -15,9 +15,9 @@ agentes de IA, gobierno de datos y tecnologías Microsoft.
 
 | # | Laboratorio | Estado | Evidencia principal |
 |---|---|---|---|
-| 01 | Agentic AI Patterns | Planned | ReAct, herramientas, estado y human-in-the-loop |
-| 02 | FastAPI AI Backend | Planned | API Python, persistencia, testing y Docker |
-| 03 | RAG & Vector Search | Planned | Ingesta, retrieval híbrido, citas y evaluación |
+| 01 | [Agentic AI Patterns](labs/01-agentic-ai-patterns/) | In Progress | Loop con herramientas, límites y Responses API |
+| 02 | [FastAPI AI Backend](labs/02-fastapi-ai-backend/) | In Progress | API Python, validación, OpenAPI y tests |
+| 03 | [RAG & Vector Search](labs/03-rag-vector-search/) | In Progress | Retrieval híbrido, RRF y fuentes citables |
 | 04 | LLM Evaluation & Observability | Planned | Calidad, latencia, tokens, costos y regresión |
 | 05 | Azure AI Production | Planned | Azure OpenAI, Functions, Container Apps y Key Vault |
 | 06 | AI Data Governance | In Progress | Fabric, Power BI, clasificación sensible y revisión humana |
@@ -48,6 +48,22 @@ Evidencia actual:
 - Seguridad, evaluación y costos documentados desde el MVP.
 - Automatización con revisión humana explícita.
 - Código ejecutable, tests y decisiones de arquitectura visibles.
+
+## Ejecutar los primeros laboratorios
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+pytest -q
+uvicorn backend_lab.main:app --reload
+```
+
+La API se publica localmente en `http://localhost:8000` y su documentación interactiva en
+`http://localhost:8000/docs`. Los tests del agente utilizan un modelo falso y no consumen crédito.
+
+Para una ejecución real con OpenAI, copiar `.env.example` a `.env` y completar
+`OPENAI_API_KEY`. Nunca versionar esa clave.
 
 ## Roadmap inmediato
 
