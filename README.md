@@ -16,17 +16,17 @@ agentes, RAG, evaluación, Azure, Microsoft Fabric, Power BI y prácticas de gob
 
 | # | Proyecto | Estado local | Evidencia principal | Repositorio previsto |
 |---:|---|---|---|---|
-| 01 | Agentic AI Patterns | MVP | Planner–executor, tools, memoria, HITL, MCP y loop acotado | `agentic-ai-patterns` |
+| 01 | [Agentic AI Patterns](https://github.com/GabrielaOjcius/agentic-ai-patterns) | Publicado | Planner–executor, tools, memoria, HITL, MCP y loop acotado | `agentic-ai-patterns` |
 | 02 | FastAPI AI Backend | MVP | Contratos HTTP, inyección, OpenAPI, probes y tests | `fastapi-ai-backend` |
 | 03 | RAG & Vector Search | Prototipo | Retrieval reproducible, RRF, citas y evolución a pgvector | `rag-vector-search` |
 | 04 | LLM Evaluation & Observability | MVP | Métricas, quality gates, tokens, costo, JSONL y reportes | `llm-evaluation-observability` |
 | 05 | Azure AI Production Blueprint | MVP | Azure OpenAI, Container Apps, managed identity, RBAC y Bicep | `azure-ai-production-blueprint` |
 | 06 | Fabric Governance Explorer | MVP | Clasificación sensible, calidad y aprobación humana | `fabric-governance-explorer` |
-| 07 | Power BI TMDL & MCP Agent | MVP | Parser TMDL, servidor MCP y skills de auditoría | `powerbi-tmdl-mcp-agent` |
-| 08 | AI-Assisted Delivery Toolkit | MVP | SemVer, changelog, ADRs, CI y trazabilidad de decisiones | `ai-assisted-delivery-toolkit` |
+| 07 | [Power BI TMDL & MCP Agent](https://github.com/GabrielaOjcius/pbi_tmdl_ai_agent_project) | Publicado; nombre remoto pendiente | Parser TMDL, servidor MCP y skills de auditoría | `powerbi-tmdl-mcp-agent` |
+| 08 | [AI-Assisted Delivery Toolkit](https://github.com/GabrielaOjcius/ai-assisted-delivery-toolkit) | Publicado | SemVer, changelog, ADRs, CI y trazabilidad de decisiones | `ai-assisted-delivery-toolkit` |
 
-Los enlaces de GitHub se incorporarán cuando cada repositorio esté publicado. No se crean
-repositorios remotos vacíos ni enlaces que devuelvan 404.
+Los proyectos sin enlace continúan sólo en local. No se crean repositorios remotos vacíos ni
+enlaces que devuelvan 404.
 
 ## Arquitectura del portfolio
 
