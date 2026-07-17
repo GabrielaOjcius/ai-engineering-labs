@@ -80,6 +80,21 @@ Copiá `.env.example` como `.env` únicamente para desarrollo local. Nunca confi
 | `AI_REQUEST_TIMEOUT_SECONDS` | `30` | timeout del SDK |
 | `AI_MAX_OUTPUT_TOKENS` | `512` | límite de salida de Responses API |
 | `AI_MAX_INPUT_CHARS` | `12000` | límite defensivo previo a inferencia |
+| `AI_COST_PER_MILLION_INPUT_USD` | — | precio de entrada para estimar costo por request |
+| `AI_COST_PER_MILLION_OUTPUT_USD` | — | precio de salida para estimar costo por request |
+
+## Telemetría y control de costos
+
+Cada respuesta de `/v1/generate` incluye `usage` con los tokens reportados por el proveedor y,
+si ambos precios están configurados, `estimated_cost_usd`. Los precios viven en configuración —
+no en el código — porque varían por modelo y región.
+
+Además, el servicio emite un log estructurado por request con `request_id`, proveedor,
+`latency_ms`, tamaño del prompt, tokens y costo estimado. En Azure Container Apps esos logs
+llegan a Log Analytics (ya declarado en el Bicep), donde se pueden consultar con KQL para
+armar el tablero de costos y latencia (ver lab 04).
+
+El proveedor `local` no reporta tokens: `usage` llega `null` y no se estima costo.
 
 Ejemplo de desarrollo con Azure OpenAI y API key:
 

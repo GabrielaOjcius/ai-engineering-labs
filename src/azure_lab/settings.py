@@ -96,12 +96,25 @@ class AzureLabSettings(BaseSettings):
         le=100_000,
         validation_alias="AI_MAX_INPUT_CHARS",
     )
+    cost_per_million_input_tokens_usd: float | None = Field(
+        default=None,
+        ge=0,
+        validation_alias="AI_COST_PER_MILLION_INPUT_USD",
+        description="Model price used to estimate request cost; unset disables the estimate.",
+    )
+    cost_per_million_output_tokens_usd: float | None = Field(
+        default=None,
+        ge=0,
+        validation_alias="AI_COST_PER_MILLION_OUTPUT_USD",
+    )
 
     @field_validator(
         "azure_openai_endpoint",
         "azure_openai_deployment",
         "azure_openai_api_key",
         "azure_client_id",
+        "cost_per_million_input_tokens_usd",
+        "cost_per_million_output_tokens_usd",
         mode="before",
     )
     @classmethod

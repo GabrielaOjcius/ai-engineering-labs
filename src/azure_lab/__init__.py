@@ -3,6 +3,7 @@
 from azure_lab.main import create_app
 from azure_lab.providers import (
     AzureOpenAIProvider,
+    GenerationResult,
     LocalProvider,
     ProviderCallError,
     ProviderReadiness,
@@ -15,6 +16,7 @@ __all__ = [
     "AuthMode",
     "AzureLabSettings",
     "AzureOpenAIProvider",
+    "GenerationResult",
     "LocalProvider",
     "ProviderCallError",
     "ProviderKind",

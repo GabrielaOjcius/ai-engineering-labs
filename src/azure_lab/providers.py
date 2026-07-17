@@ -31,6 +31,15 @@ class ProviderReadiness:
     detail: str
 
 
+@dataclass(frozen=True, slots=True)
+class GenerationResult:
+    """Model output plus the token usage reported by the provider, when available."""
+
+    text: str
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+
+
 class TextProvider(Protocol):
     """Small interface that keeps the HTTP service provider-independent."""
 
@@ -39,7 +48,7 @@ class TextProvider(Protocol):
 
     def readiness(self) -> ProviderReadiness: ...
 
-    def generate(self, prompt: str) -> str: ...
+    def generate(self, prompt: str) -> GenerationResult: ...
 
 
 class LocalProvider:
@@ -51,8 +60,8 @@ class LocalProvider:
     def readiness(self) -> ProviderReadiness:
         return ProviderReadiness(True, self.name, "local provider initialized")
 
-    def generate(self, prompt: str) -> str:
-        return f"Local provider received: {prompt}"
+    def generate(self, prompt: str) -> GenerationResult:
+        return GenerationResult(text=f"Local provider received: {prompt}")
 
 
 class AzureOpenAIProvider:
@@ -85,7 +94,7 @@ class AzureOpenAIProvider:
             detail="configuration loaded; upstream inference is not probed",
         )
 
-    def generate(self, prompt: str) -> str:
+    def generate(self, prompt: str) -> GenerationResult:
         try:
             response = self._get_client().responses.create(
                 model=self.deployment,
@@ -95,7 +104,12 @@ class AzureOpenAIProvider:
             output = getattr(response, "output_text", None)
             if not output:
                 raise ProviderCallError("Azure OpenAI returned no text output")
-            return str(output)
+            usage = getattr(response, "usage", None)
+            return GenerationResult(
+                text=str(output),
+                input_tokens=getattr(usage, "input_tokens", None),
+                output_tokens=getattr(usage, "output_tokens", None),
+            )
         except ProviderError:
             raise
         except Exception as exc:

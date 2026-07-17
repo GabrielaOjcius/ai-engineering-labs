@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 
 from azure_lab.main import create_app
-from azure_lab.providers import AzureOpenAIProvider, ProviderReadiness
+from azure_lab.providers import AzureOpenAIProvider, GenerationResult, ProviderReadiness
 from azure_lab.settings import AuthMode, AzureLabSettings, ProviderKind
 
 
@@ -34,6 +34,7 @@ def test_local_generate_is_demonstrable_without_api_cost():
         "provider": "local",
         "deployment": None,
         "output": "Local provider received: hola Azure",
+        "usage": None,
     }
 
 
@@ -52,8 +53,8 @@ class NotReadyProvider:
     def readiness(self):
         return ProviderReadiness(False, self.name, "dependency unavailable")
 
-    def generate(self, prompt: str) -> str:
-        return prompt
+    def generate(self, prompt: str) -> GenerationResult:
+        return GenerationResult(text=prompt)
 
 
 def test_readiness_returns_503_when_provider_is_unavailable():
@@ -68,33 +69,83 @@ def test_readiness_returns_503_when_provider_is_unavailable():
 
 
 class FakeResponses:
-    def __init__(self):
+    def __init__(self, usage=None):
         self.arguments = None
+        self.usage = usage
 
     def create(self, **kwargs):
         self.arguments = kwargs
-        return SimpleNamespace(output_text="respuesta de Azure")
+        return SimpleNamespace(output_text="respuesta de Azure", usage=self.usage)
 
 
-def test_azure_adapter_uses_deployment_and_responses_api_without_network():
-    responses = FakeResponses()
-    fake_client = SimpleNamespace(responses=responses)
-    settings = AzureLabSettings(
+def azure_settings(**overrides):
+    return AzureLabSettings(
         _env_file=None,
         provider=ProviderKind.AZURE_OPENAI,
         azure_auth_mode=AuthMode.API_KEY,
         azure_openai_endpoint="https://example.openai.azure.com",
         azure_openai_deployment="gpt-deployment",
         azure_openai_api_key="test-only-key",
-        max_output_tokens=123,
+        **overrides,
     )
-    provider = AzureOpenAIProvider(settings, client=fake_client)
 
-    output = provider.generate("hola")
 
-    assert output == "respuesta de Azure"
+def test_azure_adapter_uses_deployment_and_responses_api_without_network():
+    responses = FakeResponses()
+    fake_client = SimpleNamespace(responses=responses)
+    provider = AzureOpenAIProvider(azure_settings(max_output_tokens=123), client=fake_client)
+
+    result = provider.generate("hola")
+
+    assert result.text == "respuesta de Azure"
+    assert result.input_tokens is None
     assert responses.arguments == {
         "model": "gpt-deployment",
         "input": "hola",
         "max_output_tokens": 123,
     }
+
+
+def test_azure_adapter_reports_token_usage():
+    usage = SimpleNamespace(input_tokens=120, output_tokens=45)
+    fake_client = SimpleNamespace(responses=FakeResponses(usage=usage))
+    provider = AzureOpenAIProvider(azure_settings(), client=fake_client)
+
+    result = provider.generate("hola")
+
+    assert result.input_tokens == 120
+    assert result.output_tokens == 45
+
+
+def test_generate_exposes_usage_and_estimated_cost():
+    usage = SimpleNamespace(input_tokens=1_000_000, output_tokens=500_000)
+    fake_client = SimpleNamespace(responses=FakeResponses(usage=usage))
+    settings = azure_settings(
+        cost_per_million_input_tokens_usd=2.0,
+        cost_per_million_output_tokens_usd=8.0,
+    )
+    provider = AzureOpenAIProvider(settings, client=fake_client)
+    client = TestClient(create_app(settings=settings, provider=provider))
+
+    response = client.post("/v1/generate", json={"prompt": "hola"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["usage"] == {
+        "input_tokens": 1_000_000,
+        "output_tokens": 500_000,
+        "estimated_cost_usd": 6.0,
+    }
+
+
+def test_generate_reports_tokens_without_cost_when_prices_are_unset():
+    usage = SimpleNamespace(input_tokens=10, output_tokens=5)
+    fake_client = SimpleNamespace(responses=FakeResponses(usage=usage))
+    settings = azure_settings()
+    provider = AzureOpenAIProvider(settings, client=fake_client)
+    client = TestClient(create_app(settings=settings, provider=provider))
+
+    body = client.post("/v1/generate", json={"prompt": "hola"}).json()
+
+    assert body["usage"]["input_tokens"] == 10
+    assert body["usage"]["estimated_cost_usd"] is None
