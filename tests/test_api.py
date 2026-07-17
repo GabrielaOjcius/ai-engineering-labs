@@ -12,6 +12,11 @@ def test_health_endpoint():
     assert response.json()["status"] == "ok"
 
 
+def test_container_health_probes_are_available():
+    assert client.get("/health/live").json() == {"status": "alive"}
+    assert client.get("/health/ready").json() == {"status": "ready", "mode": "offline"}
+
+
 def test_search_endpoint_returns_citable_results():
     response = client.post("/v1/search", json={"query": "hybrid retrieval", "limit": 2})
 

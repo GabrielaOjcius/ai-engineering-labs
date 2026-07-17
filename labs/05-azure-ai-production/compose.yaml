@@ -1,0 +1,20 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: labs/05-azure-ai-production/Dockerfile
+    ports:
+      - "8005:8000"
+    environment:
+      SERVICE_NAME: ${SERVICE_NAME:-azure-ai-production-lab}
+      APP_ENVIRONMENT: ${APP_ENVIRONMENT:-local}
+      AI_PROVIDER: ${AI_PROVIDER:-local}
+      AZURE_AUTH_MODE: ${AZURE_AUTH_MODE:-api_key}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-}
+      AI_REQUEST_TIMEOUT_SECONDS: ${AI_REQUEST_TIMEOUT_SECONDS:-30}
+      AI_MAX_OUTPUT_TOKENS: ${AI_MAX_OUTPUT_TOKENS:-512}
+      AI_MAX_INPUT_CHARS: ${AI_MAX_INPUT_CHARS:-12000}
+    restart: unless-stopped

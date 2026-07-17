@@ -1,0 +1,30 @@
+[
+  {
+    "id": "governance-owner",
+    "prompt": "¿Quién aprueba un cambio de clasificación de datos?",
+    "expected_answer": "El Data Steward aprueba el cambio de clasificación.",
+    "context": [
+      "El Data Steward aprueba el cambio de clasificación después de revisarlo."
+    ],
+    "required_keywords": ["Data Steward", "aprueba"],
+    "tags": ["governance", "groundedness"]
+  },
+  {
+    "id": "rag-definition",
+    "prompt": "¿Qué combina la búsqueda híbrida del laboratorio?",
+    "expected_answer": "Combina búsqueda por palabras clave y búsqueda semántica.",
+    "context": [
+      "La búsqueda híbrida combina resultados lexicales por palabras clave con búsqueda semántica."
+    ],
+    "required_keywords": ["palabras clave", "semántica"],
+    "tags": ["rag", "relevance"]
+  },
+  {
+    "id": "api-health",
+    "prompt": "¿Qué endpoint permite comprobar la salud de la API?",
+    "expected_answer": "El endpoint GET /health comprueba la salud de la API.",
+    "context": ["El endpoint GET /health comprueba la salud de la API."],
+    "required_keywords": ["GET /health"],
+    "tags": ["backend", "exactness"]
+  }
+]

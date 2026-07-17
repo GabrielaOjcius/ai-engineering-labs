@@ -15,14 +15,23 @@ agentes de IA, gobierno de datos y tecnologías Microsoft.
 
 | # | Laboratorio | Estado | Evidencia principal |
 |---|---|---|---|
-| 01 | [Agentic AI Patterns](labs/01-agentic-ai-patterns/) | In Progress | Loop con herramientas, límites y Responses API |
+| 01 | Agentic AI Patterns | **MVP** | AgentHoursAI (caso real anonimizado): planner–executor, herramientas, memoria, human-in-the-loop, fallback LLM→heurística y servidor MCP. Además, [loop mínimo con Responses API](labs/01-agentic-ai-patterns/) incubado en este repo |
 | 02 | [FastAPI AI Backend](labs/02-fastapi-ai-backend/) | In Progress | API Python, validación, OpenAPI y tests |
 | 03 | [RAG & Vector Search](labs/03-rag-vector-search/) | In Progress | Retrieval híbrido, RRF y fuentes citables |
-| 04 | LLM Evaluation & Observability | Planned | Calidad, latencia, tokens, costos y regresión |
-| 05 | Azure AI Production | Planned | Azure OpenAI, Functions, Container Apps y Key Vault |
+| 04 | LLM Evaluation & Observability | In Progress | Calidad, latencia, tokens, costos y regresión |
+| 05 | Azure AI Production | Planned | Contenedor local, probes, identidad administrada y Bicep |
 | 06 | AI Data Governance | In Progress | Fabric, Power BI, clasificación sensible y revisión humana |
-| 07 | Power BI TMDL & MCP Agent | In Progress | TMDL, herramientas MCP y agente especializado |
-| 08 | AI-Assisted Delivery | Planned | Codex, revisión humana, CI/CD y decisiones técnicas |
+| 07 | Power BI TMDL & MCP Agent | **MVP** | Servidor MCP (8 tools) + skills de auditoría, documentación y optimización sobre modelos semánticos TMDL |
+| 08 | AI-Assisted Delivery | **MVP** | delivery-toolkit (SemVer + changelog), CI/CD, ADRs y delivery log con decisiones aceptadas/rechazadas |
+
+### Dónde vive cada laboratorio
+
+Los labs **01, 07 y 08** ya tienen carpeta propia (repos independientes al publicarse):
+`01-agentic-ai-patterns-lab/`, `07-powerbi-tmdl-mcp-agent-lab/`, `08-ai-assisted-delivery-lab/`.
+
+Los labs **02, 03 y 04** están incubados en este repositorio (`src/backend_lab`, `src/rag_lab`,
+`src/evaluation_lab`): cuando alcancen su MVP migrarán a repositorios propios y este catálogo
+solo conservará los enlaces.
 
 ## Primer proyecto en desarrollo
 
@@ -62,14 +71,32 @@ uvicorn backend_lab.main:app --reload
 La API se publica localmente en `http://localhost:8000` y su documentación interactiva en
 `http://localhost:8000/docs`. Los tests del agente utilizan un modelo falso y no consumen crédito.
 
+Ejecutar evaluación y observabilidad con datos sintéticos:
+
+```powershell
+python -m evaluation_lab.demo `
+  --dataset labs/04-llm-evaluation-observability/sample_cases.json
+```
+
+Ejecutar la API preparada para Azure en modo local y sin credenciales:
+
+```powershell
+uvicorn azure_lab.main:app --reload --port 8005
+```
+
+Los artefactos Bicep del laboratorio 05 solo describen un despliegue futuro; ningún recurso de
+Azure se crea desde esta configuración local.
+
 Para una ejecución real con OpenAI, copiar `.env.example` a `.env` y completar
 `OPENAI_API_KEY`. Nunca versionar esa clave.
 
 ## Roadmap inmediato
 
 1. Publicar este catálogo como `GabrielaOjcius/ai-engineering-labs`.
-2. Consolidar y publicar `ai-data-governance-lab`.
-3. Evolucionar `powerbi-tmdl-mcp-agent-lab`.
+2. Publicar los MVP locales: lab 01 (`agentic-ai-patterns-lab`), lab 07
+   (`powerbi-tmdl-mcp-agent-lab`, rama sobre `pbi_tmdl_ai_agent_project`) y
+   lab 08 (`ai-assisted-delivery-lab`).
+3. Consolidar y publicar `ai-data-governance-lab`.
 4. Incorporar OpenAI API en un caso acotado y evaluable.
 5. Extraer los laboratorios de RAG y evaluación desde proyectos existentes.
 
@@ -77,9 +104,11 @@ Para una ejecución real con OpenAI, copiar `.env.example` a `.env` y completar
 
 ```text
 #IA-LAB-GabyData/
-├── 00-ai-engineering-labs/          # este catálogo
+├── 00-ai-engineering-labs/          # este catálogo + labs 02-04 incubados
+├── 01-agentic-ai-patterns-lab/      # AgentHoursAI (MVP, caso real anonimizado)
+├── 07-powerbi-tmdl-mcp-agent-lab/   # MCP + skills sobre TMDL (MVP)
+├── 08-ai-assisted-delivery-lab/     # proceso de entrega con agentes (MVP)
 ├── Governance_Explorer_MVP/         # futuro ai-data-governance-lab
-├── 07-powerbi-tmdl-mcp-agent-lab/   # laboratorio TMDL/MCP
 └── documentation/                   # plan maestro y roadmap
 ```
 

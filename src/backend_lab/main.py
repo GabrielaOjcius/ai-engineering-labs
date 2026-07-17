@@ -48,6 +48,20 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "ai-engineering-labs"}
 
 
+@app.get("/health/live")
+def liveness() -> dict[str, str]:
+    """Process-level probe: it must not depend on external services."""
+
+    return {"status": "alive"}
+
+
+@app.get("/health/ready")
+def readiness() -> dict[str, str]:
+    """MVP readiness probe; dependency checks will be added with live adapters."""
+
+    return {"status": "ready", "mode": "offline"}
+
+
 @app.post("/v1/search", response_model=list[SearchResponse])
 def search(request: SearchRequest) -> list[SearchResponse]:
     try:
