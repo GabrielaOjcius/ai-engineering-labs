@@ -1,2 +1,0 @@
-# Optional runtime dependency used by the production Entra ID authentication path.
-azure-identity>=1.20,<2
